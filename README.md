@@ -2,6 +2,56 @@
 
 This is an extendable utility app to help automate workflows.
 
+## Installation
+
+`meh` is distributed as a [.NET tool](https://learn.microsoft.com/dotnet/core/tools/global-tools)
+on [nuget.org](https://www.nuget.org/packages/Shawboy278.Meh) under the package
+ID `Shawboy278.Meh`. It requires the [.NET 10 SDK](https://dotnet.microsoft.com/download)
+or later.
+
+### Install
+
+Install `meh` globally so the `meh` command is available from any directory:
+
+```shell
+dotnet tool install --global Shawboy278.Meh
+```
+
+To install a specific version, or the latest pre-release version:
+
+```shell
+dotnet tool install --global Shawboy278.Meh --version 0.2.0
+dotnet tool install --global Shawboy278.Meh --prerelease
+```
+
+Alternatively, install it as a local tool for a single repository. This records
+the tool in a `.config/dotnet-tools.json` manifest that can be committed and
+restored by others:
+
+```shell
+dotnet new tool-manifest   # only if the repository doesn't have a manifest yet
+dotnet tool install Shawboy278.Meh
+dotnet tool run meh --help # or: dotnet meh --help
+```
+
+### Update
+
+Update a global install to the latest version:
+
+```shell
+dotnet tool update --global Shawboy278.Meh
+```
+
+Add `--version <version>` to move to a specific version, or `--prerelease` to
+include pre-release versions. For a local install, omit `--global` and run the
+command from within the repository.
+
+### Uninstall
+
+```shell
+dotnet tool uninstall --global Shawboy278.Meh
+```
+
 ## Commands
 
 ### `clean-path`
