@@ -105,10 +105,12 @@ public sealed class FixMoveDefinition(
             new SelectionPrompt<string>()
                 .PageSize(10)
                 .Title("Select the target file")
-                .AddChoices(untrackedFiles));
-        
-        return targetFile
+                .AddChoices(untrackedFiles))
             ?? throw new NotImplementedException("The target file could not be determined.");
+
+        AnsiConsole.WriteLine($"Target file => '{targetFile}'");
+        
+        return targetFile;
     }
 
     private static string MaskTargetFile(
