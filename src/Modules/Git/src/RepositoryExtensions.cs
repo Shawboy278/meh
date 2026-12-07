@@ -26,7 +26,8 @@ public static class RepositoryExtensions
             ?? throw new ArgumentNullException(nameof(repos));
 
     /// <summary>
-    ///     Indicates if the file is tracked or not.
+    ///     Indicates if the file is tracked or not. A file is tracked when it
+    ///     is either staged in the index or committed to <c>HEAD</c>.
     /// </summary>
     /// <param name="repos">
     ///     The repository.
@@ -40,10 +41,12 @@ public static class RepositoryExtensions
     public static bool IsFileTracked(
             this Repository repos,
             string file)
-        => repos.Head.Tip.Tree[file] != null;
+        => repos.Index[file] != null
+            || repos.Head.Tip?[file] != null;
 
     /// <summary>
-    ///     Restores a tracked file.
+    ///     Restores a tracked file. The staged (index) version is preferred,
+    ///     matching <c>git restore</c>; otherwise the <c>HEAD</c> version is used.
     /// </summary>
     /// <param name="repos">
     ///     The repository.
@@ -67,10 +70,38 @@ public static class RepositoryExtensions
                 $"The file '{file}' is not being tracked.");
         }
 
-        var options = new CheckoutOptions { CheckoutModifiers = CheckoutModifiers.Force };
-        repos.CheckoutPaths(repos.Head.FriendlyName, new[] { file }, options);
+        var indexEntry = repos.Index[file];
+        if (indexEntry != null)
+        {
+            repos.RestoreFromIndex(indexEntry);
+        }
+        else
+        {
+            repos.RestoreFromHead(file);
+        }
 
         return repos;
+    }
+
+    private static void RestoreFromIndex(
+        this Repository repos,
+        IndexEntry entry)
+    {
+        var blob = repos.Lookup<Blob>(entry.Id);
+        var fullPath = Path.Combine(repos.Info.WorkingDirectory, entry.Path);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+
+        using var content = blob.GetContentStream(new FilteringOptions(entry.Path));
+        using var output = File.Create(fullPath);
+        content.CopyTo(output);
+    }
+
+    private static void RestoreFromHead(
+        this Repository repos,
+        string file)
+    {
+        var options = new CheckoutOptions { CheckoutModifiers = CheckoutModifiers.Force };
+        repos.CheckoutPaths(repos.Head.FriendlyName, [file], options);
     }
 
     /// <summary>
