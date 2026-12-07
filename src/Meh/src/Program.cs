@@ -15,7 +15,14 @@ public static class Program
         var serviceProvider = ServiceProviderFactory.Create();
         var rootCommand = serviceProvider.GetRequiredService<RootCommand>();
 
-        return await rootCommand.Parse(args)
+        // Response files are disabled so '@<file>' arguments reach commands
+        // as is (e.g. lock-file treats them as list files).
+        var parserConfiguration = new ParserConfiguration
+        {
+            ResponseFileTokenReplacer = null,
+        };
+
+        return await rootCommand.Parse(args, parserConfiguration)
             .InvokeAsync();
     }
 }

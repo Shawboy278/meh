@@ -118,3 +118,53 @@ in place.
 # Pick the origin and target files interactively
 meh git fix-mv
 ```
+
+### `lock-file`
+
+Locks files so other processes can't modify, delete, rename or move them until
+the locks are released. **Windows only.**
+
+```shell
+meh lock-file [options] <path> [<path> ...]
+meh lock-file [options] --list <list-file>
+meh lock-file [options] @<list-file>
+```
+
+| Argument / Option   | Description                                                            |
+| ------------------- | ---------------------------------------------------------------------- |
+| `<path>`            | A file to lock. Wildcards are allowed in the file name (`dir\*.txt`).  |
+| `@<list-file>`      | Same as `--list <list-file>`.                                          |
+| `-l`, `--list`      | A file listing the paths to lock, one per line. Repeatable.            |
+| `-x`, `--exclusive` | Also prevents other processes from reading the files.                  |
+| `-t`, `--timeout`   | Releases the locks automatically after this many seconds.              |
+| `-e`, `--elevate`   | Relaunches with administrator privileges (UAC) if needed.              |
+| `--require-admin`   | Fails if not running with administrator privileges.                    |
+| `--`                | Treats all remaining arguments as paths, even if they start with `-` or `@`. |
+
+- The locks are held until you press Enter or Ctrl+C, the timeout expires, or
+  the process ends. Nothing persists after the process exits.
+- By default other processes can still read the files; `--exclusive` blocks
+  reading too.
+- Environment variables in `%NAME%` form are expanded. Wildcards only match
+  files directly in the given directory; directories aren't locked or
+  recursed into.
+- In a list file, blank lines and lines starting with `#` are ignored, and
+  surrounding quotes are removed. Entries are resolved against the current
+  directory.
+- Every file that can be locked is locked. Files that can't be found or
+  locked are reported and skipped.
+- `--elevate` opens a new, elevated window that holds the locks; the original
+  window waits for it and exits with its exit code. Mapped drive letters are
+  usually not visible to the elevated window, so use UNC paths instead.
+
+| Exit code | Meaning                                                                   |
+| --------- | ------------------------------------------------------------------------- |
+| `0`       | Every file was locked and then released.                                  |
+| `1`       | A file was skipped or couldn't be locked, or invalid option values.       |
+| `2`       | No files were specified, or an unknown option was given.                  |
+| `3`       | `--require-admin` while not elevated, or elevation was cancelled/failed.  |
+
+```shell
+# Lock all logs in a folder for 5 minutes, also blocking reads
+meh lock-file "C:\logs\*.log" --exclusive --timeout 300
+```

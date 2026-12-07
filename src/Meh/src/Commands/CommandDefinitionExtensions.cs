@@ -3,7 +3,7 @@ namespace Meh.Commands;
 /// <summary>
 ///     Extension methods for <see cref="ICommandDefinition" />.
 /// </summary>
-public static class CommandDefinitionExtensions
+internal static class CommandDefinitionExtensions
 {
     /// <summary>
     ///     Converts a <see cref="ICommandDefinition" /> to a <see cref="Command" />.
